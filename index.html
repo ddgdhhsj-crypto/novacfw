@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOVA CFW | السيرفر الرسمي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* النزول الناعم عند الضغط على اللينكات */
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 80px; 
+            font-size: 15px; /* تصغير حجم الخط الأساسي لتقليل الزوم */
+        }
+
+        /* المتغيرات الأساسية للألوان - الأحمر الدموي */
+        :root {
+            --bg-color: #050000;
+            --panel-bg: rgba(20, 0, 0, 0.75); 
+            --text-color: #eaeaea;
+            --text-muted: #b08888;
+            --primary-red: #cc0000;
+            --primary-red-glow: #ff3333;
+            --border-color: #3d0000;
+            --transition: all 0.3s ease;
+        }
+
+        /* الوضع النهاري */
+        body.light-mode {
+            --bg-color: #f4f7f6;
+            --panel-bg: rgba(255, 255, 255, 0.85);
+            --text-color: #1a1a1a;
+            --text-muted: #554444;
+            --primary-red: #990000;
+            --primary-red-glow: #cc0000;
+            --border-color: #ddcccc;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: var(--transition);
+            line-height: 1.5;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* الخلفية المتحركة */
+        .video-background {
+            position: fixed;
+            right: 0;
+            bottom: 0;
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            z-index: -100; 
+            opacity: 0.25; 
+            object-fit: cover; 
+        }
+        
+        body.light-mode .video-background {
+            display: none; 
+        }
+
+        /* Header & Navbar */
+        header {
+            background-color: rgba(5, 0, 0, 0.9);
+            backdrop-filter: blur(10px);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 2px solid var(--primary-red);
+            box-shadow: 0 0 10px rgba(204, 0, 0, 0.5);
+        }
+        
+        body.light-mode header {
+            background-color: rgba(255, 255, 255, 0.9);
+        }
+
+        .nav-container {
+            max-width: 1100px; /* تقليل العرض قليلاً */
+            margin: 0 auto;
+            padding: 8px 15px; /* تصغير المسافات */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-img {
+            height: 40px; /* تصغير اللوجو */
+            width: auto;
+        }
+
+        .logo-text {
+            font-size: 1.1rem; /* تصغير النص */
+            font-weight: 900;
+            color: var(--text-color);
+            text-transform: uppercase;
+        }
+
+        .logo-text span {
+            color: var(--primary-red);
+            text-shadow: 0 0 8px var(--primary-red-glow);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 15px; /* تصغير المسافات */
+            list-style: none;
+        }
+
+        .nav-links li a {
+            font-weight: 700;
+            transition: var(--transition);
+            font-size: 0.9rem; /* تصغير الخط */
+        }
+
+        .nav-links li a:hover {
+            color: var(--primary-red);
+            text-shadow: 0 0 5px var(--primary-red-glow);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 8px 15px; /* تصغير الأزرار */
+            border-radius: 5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+        }
+
+        .btn-discord {
+            background-color: var(--primary-red);
+            color: #ffffff;
+            box-shadow: 0 0 10px rgba(204, 0, 0, 0.6);
+        }
+
+        .btn-discord:hover {
+            box-shadow: 0 0 15px rgba(255, 51, 51, 0.8);
+            transform: translateY(-2px);
+        }
+
+        .toggle-btn {
+            background: none;
+            color: var(--text-color);
+            font-size: 16px;
+            border: none;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        /* Hero Section */
+        .hero {
+            margin-top: 60px;
+            padding: 80px 15px; /* تصغير المسافات */
+            text-align: center;
+            background: rgba(5, 0, 0, 0.5); 
+            min-height: 60vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        body.light-mode .hero {
+            background: linear-gradient(rgba(244, 247, 246, 0.8), rgba(244, 247, 246, 0.9));
+        }
+        
+        .hero-banner-img {
+            max-width: 280px; /* تصغير صورة البانر بشكل ملحوظ لتقليل الزوم */
+            width: 100%;
+            height: auto;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 0 15px rgba(204, 0, 0, 0.7));
+        }
+
+        .hero h1 {
+            font-size: 2.2rem; /* تصغير العنوان */
+            margin-bottom: 10px;
+            color: var(--text-color);
+            font-weight: 900;
+        }
+
+        .hero h1 span {
+            color: var(--primary-red);
+            text-shadow: 0 0 15px var(--primary-red-glow);
+        }
+
+        .hero p {
+            font-size: 0.95rem; /* تصغير النص */
+            color: var(--text-muted);
+            margin-bottom: 25px;
+            max-width: 600px;
+        }
+
+        /* Sections General */
+        .section {
+            padding: 50px 15px; /* تصغير المسافات */
+            max-width: 900px; /* تصغير العرض الأقصى للقسم */
+            margin: 0 auto;
+            position: relative;
+            z-index: 10;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 1.8rem; /* تصغير العنوان */
+            margin-bottom: 35px;
+            color: var(--text-color);
+            font-weight: 900;
+            position: relative;
+            display: inline-block;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: var(--primary-red);
+            box-shadow: 0 0 8px var(--primary-red-glow);
+        }
+
+        /* How to Join Steps (Grid) */
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+        }
+
+        .step-card {
+            background-color: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            padding: 20px; /* تصغير المسافات الداخلية */
+            border-radius: 5px;
+            text-align: center;
+            transition: var(--transition);
+            backdrop-filter: blur(5px);
+        }
+
+        .step-card:hover {
+            border-color: var(--primary-red);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(204, 0, 0, 0.2);
+        }
+
+        .step-icon {
+            font-size: 2.2rem; /* تصغير الأيقونات */
+            color: var(--primary-red);
+            margin-bottom: 12px;
+            text-shadow: 0 0 8px var(--primary-red-glow);
+        }
+
+        .step-card h3 { font-size: 1.1rem; margin-bottom: 8px; }
+        .step-card p { font-size: 0.85rem; color: var(--text-muted); }
+
+        /* Accordion (القوانين وفريق الإدارة) */
+        .accordion {
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            background-color: var(--panel-bg);
+            backdrop-filter: blur(5px); 
+        }
+
+        .accordion-item {
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .accordion-item:last-child {
+            border-bottom: none;
+        }
+
+        .accordion-header {
+            padding: 15px 20px; /* تصغير المسافات */
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 700;
+            font-size: 1rem; /* تصغير الخط */
+            transition: var(--transition);
+        }
+
+        .accordion-header:hover {
+            background-color: rgba(204, 0, 0, 0.15);
+        }
+
+        .accordion-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .rule-num {
+            color: var(--primary-red);
+            font-size: 1.1rem;
+            font-weight: 900;
+            text-shadow: 0 0 5px var(--primary-red-glow);
+        }
+
+        .accordion-header i.fa-chevron-down {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            transition: transform 0.3s ease;
+        }
+
+        .accordion-item.active .accordion-header i.fa-chevron-down {
+            transform: rotate(180deg);
+            color: var(--primary-red);
+        }
+
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            background-color: rgba(0,0,0,0.3); 
+        }
+
+        .accordion-body {
+            padding: 15px 25px; /* تصغير المسافات */
+            color: var(--text-muted);
+            font-size: 0.85rem; /* تصغير الخط */
+        }
+
+        .accordion-body ul {
+            list-style: none;
+            margin-top: 8px;
+        }
+
+        .accordion-body li {
+            margin-bottom: 10px;
+            position: relative;
+            padding-right: 15px;
+        }
+
+        .accordion-body li::before {
+            content: '●';
+            position: absolute;
+            right: 0;
+            color: var(--primary-red);
+            font-size: 0.7rem;
+            top: 4px;
+        }
+        
+        .accordion-body strong {
+            color: var(--text-color);
+        }
+
+        /* Static Panels (Penalties, declaration) */
+        .static-panel {
+            background-color: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            padding: 20px; /* تصغير المسافات */
+            margin-top: 25px;
+            backdrop-filter: blur(5px);
+        }
+        
+        .static-panel h3 {
+            color: var(--primary-red);
+            margin-bottom: 12px;
+            font-size: 1.2rem;
+            font-weight: 900;
+        }
+        
+        .static-panel p, .static-panel ul {
+            font-size: 0.85rem;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 30px 15px;
+            border-top: 2px solid var(--primary-red);
+            margin-top: 40px;
+            background-color: rgba(5, 0, 0, 0.95);
+            position: relative;
+            z-index: 10;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+
+        .social-links a {
+            font-size: 20px; /* تصغير الأيقونات */
+            color: var(--text-muted);
+            transition: var(--transition);
+        }
+
+        .social-links a:hover {
+            color: var(--primary-red);
+            transform: scale(1.1);
+            text-shadow: 0 0 10px var(--primary-red-glow);
+        }
+        
+        .footer-text {
+            font-size: 0.8rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .hero h1 { font-size: 1.6rem; }
+            .hero-banner-img { max-width: 200px; }
+            .accordion-header { font-size: 0.9rem; padding: 12px; }
+        }
+    </style>
+</head>
+<body>
+
+    <video autoplay loop muted playsinline class="video-background">
+        <source src="https://assets.mixkit.co/videos/preview/mixkit-red-particles-in-the-dark-3233-large.mp4" type="video/mp4">
+        Your browser does not support the video tag.
+    </video>
+
+    <header>
+        <div class="nav-container">
+            <div class="logo-container">
+                <img src="logo.jpg.png" alt="NOVA CFW Logo" class="logo-img">
+                <div class="logo-text">NOVA <span>CFW</span></div>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#home" data-ar="الرئيسية" data-en="Home">الرئيسية</a></li>
+                <li><a href="#join" data-ar="كيف تنضم" data-en="How to Join">كيف تنضم</a></li>
+                <li><a href="#team" data-ar="الإدارة" data-en="Staff">الإدارة</a></li>
+                <li><a href="#rules" data-ar="القوانين" data-en="Rules">القوانين</a></li>
+            </ul>
+            <div class="header-actions">
+                <button class="toggle-btn" id="langToggle" title="تغيير اللغة">AR</button>
+                <button class="toggle-btn" id="themeToggle" title="تغيير المظهر"><i class="fa-solid fa-moon"></i></button>
+                <a href="https://discord.gg/dSMV5gbm" target="_blank" class="btn btn-discord">
+                    <i class="fa-brands fa-discord"></i>
+                    <span data-ar="انضم للديسكورد" data-en="Join Discord">انضم للديسكورد</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <section id="home" class="hero">
+        <img src="banner.jpg.png" alt="NOVA CFW Banner" class="hero-banner-img">
+        
+        <h1 data-ar="القوانين <span>الرسمية</span> لمدينة نوفا سي اف دبليو" data-en="Official City <span>Rules</span> for NOVA CFW">القوانين <span>الرسمية</span> لمدينة نوفا سي اف دبليو</h1>
+        
+        <p data-ar="أهلاً بك في NOVA CFW. لضمان تجربة روليبلاي (RP) احترافية وممتعة للجميع، يجب الالتزام بالقوانين التالية. عدم المعرفة بالقانون لا يعفيك من العقوبة." data-en="Welcome to NOVA CFW. To ensure a professional and enjoyable Roleplay (RP) experience for everyone, the following rules must be strictly followed. Ignorance of the rules is not an excuse.">
+            أهلاً بك في NOVA CFW. لضمان تجربة روليبلاي (RP) احترافية وممتعة للجميع، يجب الالتزام بالقوانين التالية. عدم المعرفة بالقانون لا يعفيك من العقوبة.
+        </p>
+        <a href="#rules" class="btn btn-discord" style="font-size: 0.95rem; padding: 10px 20px;">
+            <i class="fa-solid fa-book"></i>
+            <span data-ar="اقرأ القوانين بعناية" data-en="Read Rules Carefully">اقرأ القوانين بعناية</span>
+        </a>
+    </section>
+
+    <section id="join" class="section">
+        <h2 class="section-title" data-ar="كيف تنضم للسيرفر" data-en="How to Join">كيف تنضم للسيرفر</h2>
+        <div class="steps-grid">
+            <div class="step-card">
+                <i class="fa-solid fa-download step-icon"></i>
+                <h3 data-ar="01. حمّل FiveM" data-en="01. Download FiveM">01. حمّل FiveM</h3>
+                <p data-ar="نزّل برنامج FiveM من الموقع الرسمي وتأكد من امتلاك نسخة أصلية من GTA V." data-en="Download FiveM from the official site and ensure you own GTA V.">نزّل برنامج FiveM من الموقع الرسمي وتأكد من امتلاك نسخة أصلية من GTA V.</p>
+                <a href="https://fivem.net/" target="_blank" style="color: var(--primary-red); font-weight: bold; margin-top:8px; display:inline-block; font-size: 0.85rem;" data-ar="الموقع الرسمي <i class='fa-solid fa-arrow-up-right-from-square'></i>" data-en="Official Site <i class='fa-solid fa-arrow-up-right-from-square'></i>">الموقع الرسمي <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+            </div>
+            <div class="step-card">
+                <i class="fa-brands fa-discord step-icon"></i>
+                <h3 data-ar="02. انضم للديسكورد والتقديم" data-en="02. Join Discord & Apply">02. انضم للديسكورد والتقديم</h3>
+                <p data-ar="ادخل سيرفر الديسكورد الرسمي لمتابعة القوانين وفتح تذكرة التقديم (Ticket)." data-en="Enter the official Discord to read rules and open an application ticket.">ادخل سيرفر الديسكورد الرسمي لمتابعة القوانين وفتح تذكرة التقديم (Ticket).</p>
+            </div>
+            <div class="step-card">
+                <i class="fa-solid fa-gamepad step-icon"></i>
+                <h3 data-ar="03. ابدأ اللعب" data-en="03. Start Playing">03. ابدأ اللعب</h3>
+                <p data-ar="بعد قبول تقديمك، ابحث عن السيرفر باسم NOVA CFW في FiveM لتبدأ رحلتك." data-en="After acceptance, search for NOVA CFW in FiveM to start your journey.">بعد قبول تقديمك، ابحث عن السيرفر باسم NOVA CFW في FiveM لتبدأ رحلتك.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="team" class="section">
+        <h2 class="section-title" data-ar="فريق الإدارة" data-en="Management Team">فريق الإدارة</h2>
+        <div class="accordion">
+            
+            <div class="accordion-item">
+                <div class="accordion-header">
+                    <div class="accordion-title">
+                        <i class="fa-solid fa-crown" style="color: gold; font-size: 1.2rem;"></i>
+                        <span data-ar="المالك (Owner)" data-en="Owner">المالك (Owner)</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-down"></i>
+                </div>
+                <div class="accordion-content">
+                    <div class="accordion-body">
+                        <p data-ar="صاحب السيرفر والمسؤول الأعلى عن جميع القرارات الإدارية، المشرف العام على رؤية وتطوير المدينة." data-en="Server Owner & Highest Authority for all administrative decisions, general supervisor of the city's vision and development.">صاحب السيرفر والمسؤول الأعلى عن جميع القرارات الإدارية، المشرف العام على رؤية وتطوير المدينة.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <div class="accordion-header">
+                    <div class="accordion-title">
+                        <i class="fa-solid fa-star" style="color: #ff3366; font-size: 1.2rem;"></i>
+                        <span data-ar="رئيس الإدارة (Head Admin)" data-en="Head Admin">رئيس الإدارة (Head Admin)</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-down"></i>
+                </div>
+                <div class="accordion-content">
+                    <div class="accordion-body">
+                        <p data-ar="يشرف على فريق الإدارة بالكامل ويتخذ القرارات الكبرى نيابة عن المالك في حال غيابه، ويتابع سير العمل الداخلي للإدارة." data-en="Oversees the entire admin team and makes major decisions on behalf of the owner, tracks internal admin workflow.">يشرف على فريق الإدارة بالكامل ويتخذ القرارات الكبرى نيابة عن المالك في حال غيابه، ويتابع سير العمل الداخلي للإدارة.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <div class="accordion-header">
+                    <div class="accordion-title">
+                        <i class="fa-solid fa-shield-halved" style="color: #00d4ff; font-size: 1.2rem;"></i>
+                        <span data-ar="مشرف (Admin)" data-en="Admin">مشرف (Admin)</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-down"></i>
+                </div>
+                <div class="accordion-content">
+                    <div class="accordion-body">
+                        <p data-ar="يتعامل مع التذاكر الكبيرة والمخالفات المعقدة، وله صلاحية إصدار العقوبات مثل الباند المؤقت والدائم حسب قوانين السيرفر." data-en="Handles major tickets, complex infractions, and has authority to issue penalties like temp/perm bans according to server rules.">يتعامل مع التذاكر الكبيرة والمخالفات المعقدة، وله صلاحية إصدار العقوبات مثل الباند المؤقت والدائم حسب قوانين السيرفر.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <div class="accordion-header">
+                    <div class="accordion-title">
+                        <i class="fa-solid fa-headset" style="color: #00ff88; font-size: 1.2rem;"></i>
+                        <span data-ar="مساعد إدارة (Moderator)" data-en="Moderator">مساعد إدارة (Moderator)</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-down"></i>
+                </div>
+                <div class="accordion-content">
+                    <div class="accordion-body">
+                        <p data-ar="أول خط دعم للاعبين، يتعامل مع التذاكر اليومية، استفسارات اللاعبين الجدد، والمخالفات البسيطة داخل اللعبة." data-en="First line of support, handles daily tickets, new player inquiries, and minor in-game infractions.">أول خط دعم للاعبين، يتعامل مع التذاكر اليومية، استفسارات اللاعبين الجدد، والمخالفات البسيطة داخل اللعبة.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <section id="rules" class="section">
+        <h2 class="section-title" data-ar="دستور المدينة" data-en="City Constitution">دستور المدينة</h2>
+        
+        <div class="accordion">
+            
+            <div class="accordion-item">
+                <div class="accordion-header">
+                    <div class="accordion-title">
+                        <span class="rule-num">01</span>
+                        <span data-ar="أولاً: الاحترام العام و الأخلاقيات" data-en="I. General Respect & Ethics">أولاً: الاحترام العام و الأخلاقيات</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-down"></i>
+                </div>
+                <div class="accordion-content">
+                    <div class="accordion-body">
+                        <ul>
+                            <li data-ar="يجب احترام جميع اللاعبين والإداريين، ويمنع السب أو القذف بكافة أنواعه." data-en="Respect all players and admins; all forms of insults or harassment are strictly forbidden.">يجب احترام جميع اللاعبين والإداريين، ويمنع السب أو القذف بكافة أنواعه.</li>
+                            <li data-ar="يمنع العنصرية، الطائفية، أو التطرق للأمور السياسية والدينية." data-en="Racism, sexism, and political/religious discussions are forbidden.">يمنع العنصرية، الطائفية، أو التطرق للأمور السياسية والدينية.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <div class="accordion-header">
+                    <div class="accordion-title">
+                        <span class="rule-num">02</span>
+                        <span data-ar="ثانياً: MetaGaming (MG)" data-en="II. MetaGaming (MG)">ثانياً: MetaGaming (MG)</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-down"></i>
+                </div>
+                <div class="accordion-content">
+                    <div class="accordion-body">
+                        <p data-ar="MetaGaming هو استخدام معلومات خارج اللعبة داخل الـ RP." data-en="MetaGaming is using out-of-game information within RP.">MetaGaming هو استخدام معلومات خارج اللعبة داخل الـ RP.</p>
+                        <strong>أمثلة ممنوعة:</strong>
+                        <ul>
+                            <li data-ar="معرفة مكان لاعب لأنك رأيته في بث مباشر (Stream Sniping)." data-en="Knowing a player's location because you saw it on a live stream (Stream Sniping).">معرفة مكان لاعب لأنك رأيته في بث مباشر (Stream Sniping).</li>
+                            <li data-ar="استخدام معلومات تم معرفتها من ديسكورد داخل اللعبة." data-en="Using information learned from Discord inside the game.">استخدام معلومات تم معرفتها من ديسكورد داخل اللعبة.</li>
+                            <li data-ar="التواصل مع لاعب خارج السيرفر (برامج اتصال خارجية) أثناء موقف RP للحصول على أفضلية." data-en="Communicating with a player outside the server (external comms) during an RP situation to gain an advantage.">التواصل مع لاعب خارج السيرفر (برامج اتصال خارجية) أثناء موقف RP للحصول على أفضلية.</li>
+                        </ul>
+                        <strong style="color: var(--primary-red);" data-ar="هذا الفعل ممنوع تمامًا ويعرض صاحبه للعقوبة." data-en="This action is strictly forbidden and subject to punishment.">هذا الفعل ممنوع تمامًا ويعرض صاحبه للعقوبة.</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <div class="accordion-header">
+                    <div class="accordion-title">
+                        <span class="rule-num">03</span>
+                        <span data-ar="ثالثاً: Random Death Match (RDM)" data-en="III. Random Death Match (RDM)">ثالثاً: Random Death Match (RDM)</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-down"></i>
+                </div>
+                <div class="accordion-content">
+                    <div class="accordion-body">
+                        <p data-ar="RDM هو قتل لاعب بدون سبب RP واضح ومبرر منطقي." data-en="RDM is killing a player without a clear RP reason and logical justification.">RDM هو قتل لاعب بدون سبب RP واضح ومبرر منطقي.</p>
+                        <ul>
+                            <li data-ar="يمنع إطلاق النار على أي لاعب بدون تصعيد (Escalation) وسيناريو واقعي." data-en="Firing at any player without escalation and a realistic scenario is forbidden.">يمنع إطلاق النار على أي لاعب بدون تصعيد (Escalation) وسيناريو واقعي.</li>
+                            <li data-ar="يجب أن يكون هناك سبب واضح ومفهوم للطرفين قبل استخدام السلاح." data-en="There must be a clear and understood reason by both parties before using a weapon.">يجب أن يكون هناك سبب واضح ومفهوم للطرفين قبل استخدام السلاح.</li>
+                            <li data-ar="القتل لمجرد الغضب أو المزاح يعتبر مخالفة جسيمة." data-en="Killing merely out of anger or for joking is considered a severe infraction.">القتل لمجرد الغضب أو المزاح يعتبر مخالفة جسيمة.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <div class="accordion-header">
+                    <div class="accordion-title">
+                        <span class="rule-num">04</span>
+                        <span data-ar="رابعاً: Vehicle Death Match (VDM)" data-en="IV. Vehicle Death Match (VDM)">رابعاً: Vehicle Death Match (VDM)</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-down"></i>
+                </div>
+                <div class="accordion-content">
+                    <div class="accordion-body">
+                        <p data-ar="VDM هو استخدام المركبة كسلاح بدون سبب RP قاهر." data-en="VDM is using a vehicle as a weapon without an overwhelming RP reason.">VDM هو استخدام المركبة كسلاح بدون سبب RP قاهر.</p>
+                        <ul>
+                            <li data-ar="يمنع دهس اللاعبين عمدًا لقتلهم أو إسقاطهم." data-en="Intentionally running over players to kill or incapacitate them is forbidden.">يمنع دهس اللاعبين عمدًا لقتلهم أو إسقاطهم.</li>
+                            <li data-ar="يمنع استخدام السيارة لإيذاء الآخرين وصدم مركباتهم تكراراً بدون مبرر منطقي داخل السيناريو." data-en="Using a car to repeatedly harm others or ram their vehicles without logical justification within the scenario is forbidden.">يمنع استخدام السيارة لإيذاء الآخرين وصدم مركباتهم تكراراً بدون مبرر منطقي داخل السيناريو.</li>
+                            <li data-ar="الحوادث العرضية يجب أن تمثل بشكل واقعي وغير متعمد." data-en="Accidental crashes must be roleplayed realistically and are not intended as weapons.">الحوادث العرضية يجب أن تمثل بشكل واقعي وغير متعمد.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <div class="accordion-header">
+                    <div class="accordion-title">
+                        <span class="rule-num">05</span>
+                        <span data-ar="خامساً: PowerGaming (PG)" data-en="V. PowerGaming (PG)">خامساً: PowerGaming (PG)</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-down"></i>
+                </div>
+                <div class="accordion-content">
+                    <div class="accordion-body">
+                        <p data-ar="PowerGaming هو القيام بأفعال غير واقعية أو فرض أفعال على لاعب آخر دون إعطائه فرصة للرد (سوبر مان)." data-en="PowerGaming is doing unrealistic actions or forcing actions on another player without giving them a chance to respond (Superman).">PowerGaming هو القيام بأفعال غير واقعية أو فرض أفعال على لاعب آخر دون إعطائه فرصة للرد (سوبر مان).</p>
+                        <strong>أمثلة ممنوعة:</strong>
+                        <ul>
+                            <li data-ar="القفز من مكان مرتفع جدًا بالسيارة أو القدم والاستمرار بالمشي أو القيادة بشكل طبيعي." data-en="Jumping from a very high place in a car or on foot and continuing to walk or drive normally.">القفز من مكان مرتفع جدًا بالسيارة أو القدم والاستمرار بالمشي أو القيادة بشكل طبيعي.</li>
+                            <li data-ar="فرض نتيجة سيناريو على لاعب آخر (مثلاً: 'لقد قتلتك الآن' عبر الشات) بدون تفاعل فعلي منه." data-en="Forcing a scenario outcome on another player (e.g., 'I killed you now' via chat) without actual interaction.">فرض نتيجة سيناريو على لاعب آخر (مثلاً: 'لقد قتلتك الآن' عبر الشات) بدون تفاعل فعلي منه.</li>
+                            <li data-ar="تجاهل قوانين الطبيعة والفيزياء والواقعية تماماً داخل اللعبة." data-en="Completely ignoring laws of nature, physics, and realism inside the game.">تجاهل قوانين الطبيعة والفيزياء والواقعية تماماً داخل اللعبة.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <div class="accordion-header">
+                    <div class="accordion-title">
+                        <span class="rule-num">06</span>
+                        <span data-ar="سادساً: Fear RP وعدم تقدير الحياة (NVL)" data-en="VI. Fear RP & Value of Life (NVL)">سادساً: Fear RP وعدم تقدير الحياة (NVL)</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-down"></i>
+                </div>
+                <div class="accordion-content">
+                    <div class="accordion-body">
+                        <ul>
+                            <li data-ar="يجب أن تتصرف في كافة المواقف وكأن حياتك حقيقية وثمينة (Value Your Life)." data-en="You must act in all situations as if your life is real and precious (Value Your Life).">يجب أن تتصرف في كافة المواقف وكأن حياتك حقيقية وثمينة (Value Your Life).</li>
+                            <li data-ar="عند توجيه سلاح إليك من مسافة قريبة، يجب أن تُظهر الخوف وتتجاوب مع أوامر المسلح." data-en="When a weapon is pointed at you from close range, you must show fear and comply with the gunman's orders.">عند توجيه سلاح إليك من مسافة قريبة، يجب أن تُظهر الخوف وتتجاوب مع أوامر المسلح.</li>
+                            <li data-ar="يمنع مقاومة عدة مسلحين (مثلاً 3 ضد 1) بمفردك بدون مبرر منطقي قوي جداً." data-en="Resisting multiple gunmen (e.g., 3 vs 1) alone without a very strong logical justification is forbidden.">يمنع مقاومة عدة مسلحين (مثلاً 3 ضد 1) بمفردك بدون مبرر منطقي قوي جداً.</li>
+                            <li data-ar="تجاهل الخطر الواضح أو التصرف بتهور شديد يهدد حياتك يعتبر مخالفة (NVL)." data-en="Ignoring obvious danger or acting with extreme recklessness that threatens your life is considered an infraction (NVL).">تجاهل الخطر الواضح أو التصرف بتهور شديد يهدد حياتك يعتبر مخالفة (NVL).</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <div class="accordion-header">
+                    <div class="accordion-title">
+                        <span class="rule-num">07</span>
+                        <span data-ar="سابعاً: New Life Rule (NLR)" data-en="VII. New Life Rule (NLR)">سابعاً: New Life Rule (NLR)</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-down"></i>
+                </div>
+                <div class="accordion-content">
+                    <div class="accordion-body">
+                        <p data-ar="عند موت شخصيتك (Coma) ونقلك للمستشفى، تبدأ حياة جديدة جزئياً." data-en="When your character dies (Coma) and is transported to the hospital, a partially new life begins.">عند موت شخصيتك (Coma) ونقلك للمستشفى، تبدأ حياة جديدة جزئياً.</p>
+                        <ul>
+                            <li data-ar="لا يحق لك تذكر تفاصيل السيناريو أو الحدث الذي أدى إلى موتك أو الأشخاص المتورطين." data-en="You do not have the right to remember details of the scenario or event that led to your death or the people involved.">لا يحق لك تذكر تفاصيل السيناريو أو الحدث الذي أدى إلى موتك أو الأشخاص المتورطين.</li>
+                            <li data-ar="يمنع العودة مباشرة إلى مكان الحادث لفترة زمنية محددة (مثلاً 15 دقيقة) إلا إذا انتهى السيناريو تماماً." data-en="Returning directly to the scene of the accident for a set period (e.g., 15 minutes) is forbidden unless the scenario is completely over.">يمنع العودة مباشرة إلى مكان الحادث لفترة زمنية محددة (مثلاً 15 دقيقة) إلا إذا انتهى السيناريو تماماً.</li>
+                            <li data-ar="يمنع الانتقام (Revenge Killing) بعد الموت باستخدام معلومات من حياتك السابقة." data-en="Revenge Killing after death using information from your previous life is forbidden.">يمنع الانتقام (Revenge Killing) بعد الموت باستخدام معلومات من حياتك السابقة.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <div class="accordion-header">
+                    <div class="accordion-title">
+                        <span class="rule-num">08</span>
+                        <span data-ar="ثامناً: Combat Logging" data-en="VIII. Combat Logging">ثامناً: Combat Logging</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-down"></i>
+                </div>
+                <div class="accordion-content">
+                    <div class="accordion-body">
+                        <ul>
+                            <li data-ar="يمنع الخروج من السيرفر (F8 -> Quit) أثناء موقف RP نشط أو مطاردة لتجنب النتائج (سجن، مصادرة)." data-en="Leaving the server (F8 -> Quit) during an active RP situation or chase to avoid consequences (jail, confiscation) is forbidden.">يمنع الخروج من السيرفر (F8 -> Quit) أثناء موقف RP نشط أو مطاردة لتجنب النتائج (سجن، مصادرة).</li>
+                            <li data-ar="في حال انقطاع الاتصال قهرياً، يجب العودة فوراً وإكمال السيناريو وإبلاغ الأطراف عبر ديسكورد إن أمكن." data-en="In case of forced disconnection, you must return immediately, complete the scenario, and inform parties via Discord if possible.">في حال انقطاع الاتصال قهرياً، يجب العودة فوراً وإكمال السيناريو وإبلاغ الأطراف عبر ديسكورد إن أمكن.</li>
+                            <li data-ar="تكرار هذا الفعل يعرضك عقوبة صارمة جداً." data-en="Repeating this action subjects you to a very strict penalty.">تكرار هذا الفعل يعرضك عقوبة صارمة جداً.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <div class="accordion-header">
+                    <div class="accordion-title">
+                        <span class="rule-num">09</span>
+                        <span data-ar="تاسعاً: الواقعية داخل المدينة" data-en="IX. Realism Within the City">تاسعاً: الواقعية داخل المدينة</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-down"></i>
+                </div>
+                <div class="accordion-content">
+                    <div class="accordion-body">
+                        <ul>
+                            <li data-ar="القيادة يجب أن تكون واقعية (Respect Traffic) وغير متهورة بشكل جنوني بدون سبب قهري." data-en="Driving must be realistic (Respect Traffic) and not insanely reckless without a compelling reason.">القيادة يجب أن تكون واقعية (Respect Traffic) وغير متهورة بشكل جنوني بدون سبب قهري.</li>
+                            <li data-ar="يجب احترام دور وحرمة مقر الشرطة وفرق الإسعاف والمناطق الآمنة داخل السيناريو." data-en="Respect the role and sanctity of police headquarters, EMS teams, and safe zones within scenarios.">يجب احترام دور وحرمة مقر الشرطة وفرق الإسعاف والمناطق الآمنة داخل السيناريو.</li>
+                            <li data-ar="الإصابات (Injuries) يجب تمثيلها بشكل منطقي (مثلاً: الأعرج بعد حادث) وعدم تجاهلها فوراً." data-en="Injuries must be roleplayed logically (e.g., limping after an accident) and not ignored immediately.">الإصابات (Injuries) يجب تمثيلها بشكل منطقي (مثلاً: الأعرج بعد حادث) وعدم تجاهلها فوراً.</li>
+                            <li data-ar="يمنع تحويل المواقف الجدية إلى مزاح مبالغ فيه أو تخريب متعمد للـ RP." data-en="Turning serious situations into exaggerated joking or intentional sabotage of RP is forbidden.">يمنع تحويل المواقف الجدية إلى مزاح مبالغ فيه أو تخريب متعمد للـ RP.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <div class="accordion-header">
+                    <div class="accordion-title">
+                        <span class="rule-num">10</span>
+                        <span data-ar="عاشراً: استخدام الشات والصوت (OOC)" data-en="X. Use of Chat & Voice (OOC)">عاشراً: استخدام الشات والصوت (OOC)</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-down"></i>
+                </div>
+                <div class="accordion-content">
+                    <div class="accordion-body">
+                        <ul>
+                            <li data-ar="يمنع التحدث خارج الشخصية (Out Of Character) داخل المايك في الـ RP إلا للضرورة القصوى جداً مع الإداري." data-en="Speaking Out Of Character (OOC) via mic in RP is forbidden except for extreme necessity with an admin.">يمنع التحدث خارج الشخصية (Out Of Character) داخل المايك في الـ RP إلا للضرورة القصوى جداً مع الإداري.</li>
+                            <li data-ar="يمنع استخدام مؤثرات صوتية مزعجة، تشغيل موسيقى بدون سبب RP، أو صراخ غير مبرر." data-en="Using annoying sound effects, playing music without an RP reason, or unjustified shouting is forbidden.">يمنع استخدام مؤثرات صوتية مزعجة، تشغيل موسيقى بدون سبب RP، أو صراخ غير مبرر.</li>
+                            <li data-ar="يجب الحفاظ على بيئة لعب محترمة وراقية للجميع في كافة قنوات الاتصال." data-en="Maintain a respectable and classy gaming environment for everyone in all communication channels.">يجب الحفاظ على بيئة لعب محترمة وراقية للجميع في كافة قنوات الاتصال.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+        </div> 
+
+        <div class="static-panel">
+            <h3 data-ar="سلّم العقوبات" data-en="Penalty Scale">سلّم العقوبات</h3>
+            <p data-ar="تختلف العقوبات حسب نوع المخالفة، جسامتها، وتكرارها من قبل اللاعب. للإدارة الحق الكامل في تقدير العقوبة المناسبة، والتي تشمل:" data-en="Penalties vary based on infraction type, severity, and recurrence. Management has full discretion to determine the appropriate penalty, which includes:">
+                تختلف العقوبات حسب نوع المخالفة، جسامتها، وتكرارها من قبل اللاعب. للإدارة الحق الكامل في تقدير العقوبة المناسبة، والتي تشمل:
+            </p>
+            <ul>
+                <li data-ar="تحذير شفهي أو كتابي (Warning)" data-en="Verbal or written warning (Warning)">تحذير شفهي أو كتابي (Warning)</li>
+                <li data-ar="سجن إداري (Admin Jail)" data-en="Admin Jail (Jail)">سجن إداري (Admin Jail)</li>
+                <li data-ar="طرد من السيرفر (Kick)" data-en="Kick from server (Kick)">طرد من السيرفر (Kick)</li>
+                <li data-ar="حظر مؤقت (Temp Ban)" data-en="Temporary Ban (Temp Ban)">حظر مؤقت (Temp Ban)</li>
+                <li data-ar="حظر دائم (Permanent Ban)" data-en="Permanent Ban (Perm Ban)">حظر دائم (Permanent Ban)</li>
+            </ul>
+            <strong style="color: var(--primary-red); display:block; margin-top:10px;" data-ar="ملاحظة: الإدارة تملك الحق في تصعيد العقوبة مباشرة دون تدرج في حال كانت المخالفة تخريبية بشكل جسيم." data-en="Note: Management reserves the right to escalate penalties immediately if the infraction is severely disruptive.">ملاحظة: الإدارة تملك الحق في تصعيد العقوبة مباشرة دون تدرج في حال كانت المخالفة تخريبية بشكل جسيم.</strong>
+        </div>
+        
+        <div class="static-panel" style="border-color: var(--primary-red); background-color: rgba(50,0,0,0.3);">
+            <h3 data-ar="الإقرار و الموافقة" data-en="Declaration & Consent">الإقرار و الموافقة</h3>
+            <p style="font-weight: bold; color: var(--text-color);" data-ar="بمجرد دخولك وتواجدك داخل سيرفر NOVA CFW، فإنك تقر وتوافق موافقة كاملة ونهائية على الالتزام بجميع القوانين المذكورة أعلاه. أي مخالفة منك ستعرضك للعقوبة المترتبة عليها دون حق اعتراض على نص القانون." data-en="By entering and being present in the NOVA CFW server, you acknowledge and fully consent to abide by all the rules listed above. Any infraction will subject you to the ensuing penalty without right to object to the text of the rule.">
+                بمجرد دخولك وتواجدك داخل سيرفر NOVA CFW، فإنك تقر وتوافق موافقة كاملة ونهائية على الالتزام بجميع القوانين المذكورة أعلاه. أي مخالفة منك ستعرضك للعقوبة المترتبة عليها دون حق اعتراض على نص القانون.
+            </p>
+        </div>
+
+    </section>
+
+    <footer>
+        <div class="social-links">
+            <img src="logo.jpg.png" alt="Logo" style="height:35px; width:auto; border-radius:50%; margin-right: 5px;">
+            <a href="https://discord.gg/dSMV5gbm" target="_blank" title="Discord"><i class="fa-brands fa-discord"></i></a>
+            <a href="https://www.tiktok.com/@kiven.vortex3" target="_blank" title="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+            
+            <a href="https://whatsapp.com/channel/0029Vb7uDqQ1NCrTrBlmw42S" target="_blank" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+        </div>
+        <p class="footer-text" data-ar="© 2026 NOVA CFW. جميع الحقوق محفوظة لادارة السيرفر." data-en="© 2026 NOVA CFW. All rights reserved to Server Management.">© 2026 NOVA CFW. جميع الحقوق محفوظة لادارة السيرفر.</p>
+    </footer>
+
+    <script>
+        // 1. Accordion Logic (تعمل على جميع الأكورديونات في الموقع: القوانين والإدارة)
+        const accordions = document.querySelectorAll('.accordion');
+        
+        accordions.forEach(acc => {
+            const items = acc.querySelectorAll('.accordion-item');
+            
+            items.forEach(item => {
+                const header = item.querySelector('.accordion-header');
+                const content = item.querySelector('.accordion-content');
+                
+                header.addEventListener('click', () => {
+                    const isActive = item.classList.contains('active');
+                    
+                    // غلق باقي العناصر في نفس الأكورديون فقط
+                    items.forEach(otherItem => {
+                        otherItem.classList.remove('active');
+                        otherItem.querySelector('.accordion-content').style.maxHeight = null;
+                    });
+
+                    if (!isActive) {
+                        item.classList.add('active');
+                        content.style.maxHeight = content.scrollHeight + "px";
+                    }
+                });
+            });
+        });
+
+        // 2. Theme Toggle (الليل والنهار)
+        const themeBtn = document.getElementById('themeToggle');
+        const body = document.body;
+        
+        themeBtn.addEventListener('click', () => {
+            body.classList.toggle('light-mode');
+            const icon = themeBtn.querySelector('i');
+            if (body.classList.contains('light-mode')) {
+                icon.classList.replace('fa-moon', 'fa-sun');
+            } else {
+                icon.classList.replace('fa-sun', 'fa-moon');
+            }
+        });
+
+        // 3. Language Toggle (العربي والانجليزي)
+        const langBtn = document.getElementById('langToggle');
+        let currentLang = 'ar'; 
+
+        langBtn.addEventListener('click', () => {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            langBtn.textContent = currentLang === 'ar' ? 'EN' : 'AR';
+            
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            
+            document.querySelectorAll('[data-ar]').forEach(el => {
+                el.innerHTML = el.getAttribute(`data-${currentLang}`);
+            });
+        });
+        
+    </script>
+</body>
+</html>
